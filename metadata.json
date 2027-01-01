@@ -1,0 +1,6 @@
+{
+  "name": "ClearLedger",
+  "description": "A simple web app to track loans you have lent or borrowed and log every repayment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

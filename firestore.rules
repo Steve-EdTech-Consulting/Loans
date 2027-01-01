@@ -1,0 +1,332 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default-deny all paths unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidCurrency(currency) {
+      return currency in ['USD', 'EUR', 'GBP', 'CAD', 'AUD'];
+    }
+
+    function isValidDate(dateStr) {
+      return dateStr is string
+        && dateStr.size() == 10
+        && dateStr.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidOptionalDate(dateStr) {
+      return dateStr is string
+        && dateStr.size() <= 10
+        && dateStr.matches('^$|^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidMethod(method) {
+      return method in ['bank_transfer', 'cash', 'check', 'card', 'other'];
+    }
+
+    function loanKeys() {
+      return [
+        'ownerId',
+        'direction',
+        'counterparty',
+        'title',
+        'principal',
+        'interestRate',
+        'totalRepayable',
+        'amountRepaid',
+        'repaymentCount',
+        'currency',
+        'startDate',
+        'dueDate',
+        'notes',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ];
+    }
+
+    function transactionKeys() {
+      return [
+        'ownerId',
+        'loanId',
+        'type',
+        'counterparty',
+        'currency',
+        'amount',
+        'date',
+        'method',
+        'note',
+        'createdAt'
+      ];
+    }
+
+    function repaymentKeys() {
+      return [
+        'ownerId',
+        'loanId',
+        'direction',
+        'counterparty',
+        'loanTitle',
+        'currency',
+        'amount',
+        'paymentDate',
+        'method',
+        'note',
+        'createdAt'
+      ];
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidLoan(data) {
+      return isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.direction in ['lent', 'borrowed']
+        && data.counterparty is string
+        && data.counterparty.size() >= 1
+        && data.counterparty.size() <= 80
+        && data.title is string
+        && data.title.size() <= 100
+        && data.principal is number
+        && data.principal > 0
+        && data.principal <= 100000000
+        && data.interestRate is number
+        && data.interestRate >= 0
+        && data.interestRate <= 100
+        && data.totalRepayable is number
+        && data.totalRepayable >= data.principal
+        && data.totalRepayable <= 200000000
+        && data.amountRepaid is number
+        && data.amountRepaid >= 0
+        && data.amountRepaid <= 200000000
+        && data.repaymentCount is int
+        && data.repaymentCount >= 0
+        && data.repaymentCount <= 10000
+        && isValidCurrency(data.currency)
+        && isValidDate(data.startDate)
+        && isValidOptionalDate(data.dueDate)
+        && data.notes is string
+        && data.notes.size() <= 500
+        && data.status in ['active', 'paid', 'closed']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.loanId)
+        && data.type in ['loan', 'repayment']
+        && data.counterparty is string
+        && data.counterparty.size() >= 1
+        && data.counterparty.size() <= 80
+        && isValidCurrency(data.currency)
+        && data.amount is number
+        && data.amount > 0
+        && data.amount <= 100000000
+        && isValidDate(data.date)
+        && isValidMethod(data.method)
+        && data.note is string
+        && data.note.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRepayment(data) {
+      return isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.loanId)
+        && data.direction in ['lent', 'borrowed']
+        && data.counterparty is string
+        && data.counterparty.size() >= 1
+        && data.counterparty.size() <= 80
+        && data.loanTitle is string
+        && data.loanTitle.size() <= 100
+        && isValidCurrency(data.currency)
+        && data.amount is number
+        && data.amount > 0
+        && data.amount <= 100000000
+        && isValidDate(data.paymentDate)
+        && isValidMethod(data.method)
+        && data.note is string
+        && data.note.size() <= 300
+        && data.createdAt is timestamp;
+    }
+
+    // ---- Status Consistency & Action Helpers ----
+    function statusMatchesBalance(data) {
+      return (data.amountRepaid >= data.totalRepayable && data.status == 'paid')
+        || (data.amountRepaid < data.totalRepayable && data.status == 'active');
+    }
+
+    function isEditAccountAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly([
+          'counterparty',
+          'title',
+          'startDate',
+          'dueDate',
+          'notes',
+          'updatedAt'
+        ]);
+    }
+
+    function isToggleClosedAction() {
+      return incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && (
+          (existing().status != 'closed' && incoming().status == 'closed')
+          || (existing().status == 'closed' && statusMatchesBalance(incoming()))
+        );
+    }
+
+    function isTransactionSyncAction() {
+      return existing().status != 'closed'
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'principal',
+          'totalRepayable',
+          'amountRepaid',
+          'repaymentCount',
+          'status',
+          'dueDate',
+          'updatedAt'
+        ])
+        && statusMatchesBalance(incoming());
+    }
+
+    function parentLoanPath(loanId) {
+      return /databases/$(database)/documents/loans/$(loanId);
+    }
+
+    // ---- Borrower Accounts (Loans) Collection ----
+    match /loans/{loanId} {
+      allow get: if isSignedIn()
+        && isValidId(loanId)
+        && resource.data.ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isValidId(loanId)
+        && incoming().keys().hasAll(loanKeys())
+        && incoming().keys().hasOnly(loanKeys())
+        && isValidLoan(incoming())
+        && incoming().amountRepaid == 0
+        && incoming().status == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().repaymentCount == 0 || incoming().repaymentCount == 1);
+
+      allow update: if isVerified()
+        && isValidId(loanId)
+        && isValidLoan(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().direction == existing().direction
+        && incoming().currency == existing().currency
+        && incoming().updatedAt == request.time
+        && (isEditAccountAction() || isToggleClosedAction() || isTransactionSyncAction());
+
+      allow delete: if isVerified()
+        && isValidId(loanId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // ---- Account Transactions Collection (Loan Advances & Repayments) ----
+    match /transactions/{transactionId} {
+      allow get: if isSignedIn()
+        && isValidId(transactionId)
+        && resource.data.ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isValidId(transactionId)
+        && incoming().keys().hasAll(transactionKeys())
+        && incoming().keys().hasOnly(transactionKeys())
+        && isValidTransaction(incoming())
+        && incoming().createdAt == request.time
+        && (!exists(parentLoanPath(incoming().loanId))
+            || (get(parentLoanPath(incoming().loanId)).data.ownerId == request.auth.uid
+                && get(parentLoanPath(incoming().loanId)).data.status != 'closed'))
+        && existsAfter(parentLoanPath(incoming().loanId))
+        && getAfter(parentLoanPath(incoming().loanId)).data.ownerId == request.auth.uid
+        && getAfter(parentLoanPath(incoming().loanId)).data.currency == incoming().currency
+        && getAfter(parentLoanPath(incoming().loanId)).data.status != 'closed'
+        && getAfter(parentLoanPath(incoming().loanId)).data.updatedAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerified()
+        && isValidId(transactionId)
+        && existing().ownerId == request.auth.uid
+        && exists(parentLoanPath(existing().loanId))
+        && get(parentLoanPath(existing().loanId)).data.ownerId == request.auth.uid
+        && get(parentLoanPath(existing().loanId)).data.status != 'closed'
+        && (!existsAfter(parentLoanPath(existing().loanId))
+            || getAfter(parentLoanPath(existing().loanId)).data.updatedAt == request.time);
+    }
+
+    // ---- Legacy Repayments Collection ----
+    match /repayments/{repaymentId} {
+      allow get: if isSignedIn()
+        && isValidId(repaymentId)
+        && resource.data.ownerId == request.auth.uid;
+
+      allow list: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerified()
+        && isValidId(repaymentId)
+        && incoming().keys().hasAll(repaymentKeys())
+        && incoming().keys().hasOnly(repaymentKeys())
+        && isValidRepayment(incoming())
+        && incoming().createdAt == request.time
+        && exists(parentLoanPath(incoming().loanId))
+        && get(parentLoanPath(incoming().loanId)).data.ownerId == request.auth.uid
+        && get(parentLoanPath(incoming().loanId)).data.status != 'closed'
+        && get(parentLoanPath(incoming().loanId)).data.direction == incoming().direction
+        && get(parentLoanPath(incoming().loanId)).data.currency == incoming().currency
+        && getAfter(parentLoanPath(incoming().loanId)).data.repaymentCount
+           == get(parentLoanPath(incoming().loanId)).data.repaymentCount + 1
+        && getAfter(parentLoanPath(incoming().loanId)).data.updatedAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isVerified()
+        && isValidId(repaymentId)
+        && existing().ownerId == request.auth.uid
+        && exists(parentLoanPath(existing().loanId))
+        && get(parentLoanPath(existing().loanId)).data.ownerId == request.auth.uid
+        && get(parentLoanPath(existing().loanId)).data.status != 'closed'
+        && (!existsAfter(parentLoanPath(existing().loanId))
+            || getAfter(parentLoanPath(existing().loanId)).data.repaymentCount
+               == get(parentLoanPath(existing().loanId)).data.repaymentCount - 1);
+    }
+  }
+}

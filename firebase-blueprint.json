@@ -1,0 +1,275 @@
+{
+  "entities": {
+    "Loan": {
+      "title": "Loan",
+      "description": "A borrower account tracking cumulative loans made to a person and repayments received.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this account.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "direction": {
+          "type": "string",
+          "description": "Direction of the account ('lent').",
+          "enum": ["lent", "borrowed"]
+        },
+        "counterparty": {
+          "type": "string",
+          "description": "Name of the person who holds this account.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "title": {
+          "type": "string",
+          "description": "Optional short label or note for the account.",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "principal": {
+          "type": "number",
+          "description": "Cumulative principal lent to this person."
+        },
+        "interestRate": {
+          "type": "number",
+          "description": "Optional flat interest rate percentage applied on initial loan (0 to 100)."
+        },
+        "totalRepayable": {
+          "type": "number",
+          "description": "Cumulative total expected to be repaid across all loan transactions."
+        },
+        "amountRepaid": {
+          "type": "number",
+          "description": "Cumulative amount repaid so far."
+        },
+        "repaymentCount": {
+          "type": "number",
+          "description": "Total number of transactions linked to this account."
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 currency code (GBP).",
+          "enum": ["USD", "EUR", "GBP", "CAD", "AUD"]
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Account opening date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "dueDate": {
+          "type": "string",
+          "description": "Optional expected payoff date in YYYY-MM-DD format or empty string.",
+          "minLength": 0,
+          "maxLength": 10,
+          "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional freeform notes about the account.",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "description": "Current account status: 'active', 'paid', or 'closed' (frozen, no new loans or repayments allowed).",
+          "enum": ["active", "paid", "closed"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "direction",
+        "counterparty",
+        "title",
+        "principal",
+        "interestRate",
+        "totalRepayable",
+        "amountRepaid",
+        "repaymentCount",
+        "currency",
+        "startDate",
+        "dueDate",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "An individual loan advance or repayment logged against a borrower account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this transaction.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "loanId": {
+          "type": "string",
+          "description": "Document ID of the parent account in /loans/{loanId}.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "description": "Whether this transaction increases the loan balance ('loan') or reduces it ('repayment').",
+          "enum": ["loan", "repayment"]
+        },
+        "counterparty": {
+          "type": "string",
+          "description": "Borrower name copied from the parent account.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 currency code matching the parent account.",
+          "enum": ["USD", "EUR", "GBP", "CAD", "AUD"]
+        },
+        "amount": {
+          "type": "number",
+          "description": "Transaction amount strictly greater than 0."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date the transaction occurred in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "method": {
+          "type": "string",
+          "description": "Payment method used.",
+          "enum": ["bank_transfer", "cash", "check", "card", "other"]
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional note describing the loan or repayment.",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the transaction was recorded."
+        }
+      },
+      "required": [
+        "ownerId",
+        "loanId",
+        "type",
+        "counterparty",
+        "currency",
+        "amount",
+        "date",
+        "method",
+        "note",
+        "createdAt"
+      ]
+    },
+    "Repayment": {
+      "title": "Repayment",
+      "description": "Legacy repayment record linked to a parent loan account.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "loanId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["lent", "borrowed"]
+        },
+        "counterparty": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "loanTitle": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["USD", "EUR", "GBP", "CAD", "AUD"]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "paymentDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["bank_transfer", "cash", "check", "card", "other"]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "loanId",
+        "direction",
+        "counterparty",
+        "loanTitle",
+        "currency",
+        "amount",
+        "paymentDate",
+        "method",
+        "note",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/loans/{loanId}": {
+      "schema": { "$ref": "#/entities/Loan" },
+      "description": "Borrower accounts owned by the authenticated user."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "Loan advances and repayments linked to a borrower account."
+    },
+    "/repayments/{repaymentId}": {
+      "schema": { "$ref": "#/entities/Repayment" },
+      "description": "Legacy repayment records linked to a borrower account."
+    }
+  }
+}
