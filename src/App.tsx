@@ -1,6 +1,7 @@
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import { collection, limit, onSnapshot, query, where } from 'firebase/firestore';
 import {
+  BarChart3,
   History,
   LayoutDashboard,
   LogOut,
@@ -18,6 +19,7 @@ import { HistoryView, LoansTable } from './components/LedgerViews';
 import { LoanDrawer } from './components/LoanDrawer';
 import { LoanModal } from './components/LoanModal';
 import { RepaymentModal } from './components/RepaymentModal';
+import { ReportsView } from './components/ReportsView';
 import { SettingsView } from './components/SettingsView';
 import {
   auth,
@@ -51,7 +53,7 @@ function MetricAmount({
 }) {
   const colorClass =
     tone === 'positive'
-      ? 'text-teal-700 dark:text-teal-400'
+      ? 'text-yellow-800 dark:text-yellow-300'
       : 'text-gray-900 dark:text-slate-100';
 
   return (
@@ -64,6 +66,7 @@ function MetricAmount({
 const NAV_ITEMS: Array<{ id: ViewRoute; label: string; icon: typeof LayoutDashboard }> = [
   { id: 'overview', label: 'Overview', icon: LayoutDashboard },
   { id: 'history', label: 'Activity', icon: History },
+  { id: 'reports', label: 'Reports', icon: BarChart3 },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 
@@ -96,9 +99,11 @@ function LedgerApp() {
   const [loanModalOpen, setLoanModalOpen] = useState(false);
   const [editingLoan, setEditingLoan] = useState<LoanRecord | null>(null);
   const [selectedLoanId, setSelectedLoanId] = useState<string | null>(null);
-  const [txTarget, setTxTarget] = useState<{ loan: LoanRecord; type: TransactionType } | null>(
-    null,
-  );
+  const [txTarget, setTxTarget] = useState<{
+    loan: LoanRecord;
+    type: TransactionType;
+    editingItem?: LedgerActivityItem | null;
+  } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -388,7 +393,7 @@ function LedgerApp() {
 
   if (!authReady) {
     return (
-      <div className="min-h-[100dvh] bg-[#f8f9fa] dark:bg-slate-950 flex items-center justify-center">
+      <div className="min-h-[100dvh] bg-[#fefdf6] dark:bg-slate-950 flex items-center justify-center">
         <p className="text-sm text-gray-500 dark:text-slate-400">Loading Loans...</p>
       </div>
     );
@@ -407,11 +412,17 @@ function LedgerApp() {
   }
 
   const pageTitle =
-    view === 'overview' ? 'Overview' : view === 'history' ? 'Activity' : 'Settings';
+    view === 'overview'
+      ? 'Overview'
+      : view === 'history'
+        ? 'Activity'
+        : view === 'reports'
+          ? 'Reports'
+          : 'Settings';
   const activityLoading = loansLoading || transactionsLoading || legacyLoading;
 
   return (
-    <div className="min-h-[100dvh] bg-[#f8f9fa] dark:bg-slate-950 flex flex-col lg:flex-row">
+    <div className="min-h-[100dvh] bg-[#fefdf6] dark:bg-slate-950 flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col lg:w-60 lg:shrink-0 bg-white dark:bg-slate-900 border-r border-gray-200 dark:border-slate-800 lg:sticky lg:top-0 lg:h-screen">
         <div className="h-16 px-6 flex items-center border-b border-gray-200 dark:border-slate-800">
@@ -431,7 +442,7 @@ function LedgerApp() {
                 onClick={() => setView(item.id)}
                 className={`w-full flex items-center gap-3 px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-teal-50 dark:bg-teal-950/60 text-teal-800 dark:text-teal-300'
+                    ? 'bg-yellow-100 dark:bg-yellow-400/15 text-yellow-900 dark:text-yellow-200'
                     : 'text-gray-600 dark:text-slate-300 hover:bg-gray-50 dark:hover:bg-slate-800/70 hover:text-gray-900 dark:hover:text-slate-100'
                 }`}
               >
@@ -539,7 +550,7 @@ function LedgerApp() {
                   setEditingLoan(null);
                   setLoanModalOpen(true);
                 }}
-                className="hidden lg:inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="hidden lg:inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-yellow-950 bg-yellow-300 hover:bg-yellow-400 border border-yellow-400/70 dark:text-yellow-950 dark:bg-yellow-300 dark:hover:bg-yellow-200 dark:border-yellow-300/60 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Plus className="w-4 h-4 shrink-0" />
                 New entry
@@ -624,6 +635,30 @@ function LedgerApp() {
               closedLoanIds={closedLoanIds}
               loading={activityLoading}
               onSelectLoanById={(loanId) => setSelectedLoanId(loanId)}
+              onEditItem={(item) => {
+                const parentLoan = loans.find((l) => l.id === item.loanId);
+                if (!parentLoan) {
+                  setToast('Parent account could not be found.');
+                  return;
+                }
+                if (parentLoan.status === 'closed') {
+                  setToast('This account is closed. Reopen it to edit entries.');
+                  return;
+                }
+                setTxTarget({ loan: parentLoan, type: item.type, editingItem: item });
+              }}
+              onToast={(msg) => setToast(msg)}
+            />
+          ) : view === 'reports' ? (
+            <ReportsView
+              loans={loans}
+              activityItems={activityItems}
+              loading={activityLoading}
+              onSelectLoanById={(loanId) => setSelectedLoanId(loanId)}
+              onEditLoan={(loan) => {
+                setEditingLoan(loan);
+                setLoanModalOpen(true);
+              }}
               onToast={(msg) => setToast(msg)}
             />
           ) : view === 'settings' ? (
@@ -651,7 +686,7 @@ function LedgerApp() {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Search borrower or note..."
-                    className="w-full min-h-[44px] sm:min-h-[40px] pl-9 pr-3 py-2 text-base sm:text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-200 dark:border-slate-800 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:ring-1 focus:ring-teal-700 dark:focus:ring-teal-500"
+                    className="w-full min-h-[44px] sm:min-h-[40px] pl-9 pr-3 py-2 text-base sm:text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-200 dark:border-slate-800 rounded-lg focus:border-yellow-500 dark:focus:border-yellow-300 focus:ring-1 focus:ring-yellow-400 dark:focus:ring-yellow-300"
                   />
                 </div>
 
@@ -712,18 +747,31 @@ function LedgerApp() {
         aria-label="Mobile navigation"
         className="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-gray-200 dark:border-slate-800 pb-safe"
       >
-        <div className="grid grid-cols-4 h-[60px] items-center px-1">
+        <div className="grid grid-cols-5 h-[60px] items-center px-0.5">
           <button
             type="button"
             onClick={() => setView('overview')}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg transition-colors cursor-pointer ${
               view === 'overview'
-                ? 'text-teal-700 dark:text-teal-400'
+                ? 'text-yellow-800 dark:text-yellow-300'
                 : 'text-gray-500 dark:text-slate-400'
             }`}
           >
             <LayoutDashboard className="w-5 h-5" />
-            <span className="text-[11px] font-medium">Overview</span>
+            <span className="text-[10px] font-medium">Overview</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setView('history')}
+            className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg transition-colors cursor-pointer ${
+              view === 'history'
+                ? 'text-yellow-800 dark:text-yellow-300'
+                : 'text-gray-500 dark:text-slate-400'
+            }`}
+          >
+            <History className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Activity</span>
           </button>
 
           <button
@@ -732,23 +780,23 @@ function LedgerApp() {
               setEditingLoan(null);
               setLoanModalOpen(true);
             }}
-            className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg text-teal-700 dark:text-teal-400 cursor-pointer"
+            className="min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg text-yellow-800 dark:text-yellow-300 cursor-pointer"
           >
             <Plus className="w-5 h-5" />
-            <span className="text-[11px] font-semibold">New</span>
+            <span className="text-[10px] font-semibold">New</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setView('history')}
+            onClick={() => setView('reports')}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg transition-colors cursor-pointer ${
-              view === 'history'
-                ? 'text-teal-700 dark:text-teal-400'
+              view === 'reports'
+                ? 'text-yellow-800 dark:text-yellow-300'
                 : 'text-gray-500 dark:text-slate-400'
             }`}
           >
-            <History className="w-5 h-5" />
-            <span className="text-[11px] font-medium">Activity</span>
+            <BarChart3 className="w-5 h-5" />
+            <span className="text-[10px] font-medium">Reports</span>
           </button>
 
           <button
@@ -756,12 +804,12 @@ function LedgerApp() {
             onClick={() => setView('settings')}
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-lg transition-colors cursor-pointer ${
               view === 'settings'
-                ? 'text-teal-700 dark:text-teal-400'
+                ? 'text-yellow-800 dark:text-yellow-300'
                 : 'text-gray-500 dark:text-slate-400'
             }`}
           >
             <Settings className="w-5 h-5" />
-            <span className="text-[11px] font-medium">Settings</span>
+            <span className="text-[10px] font-medium">Settings</span>
           </button>
         </div>
       </nav>
@@ -780,6 +828,7 @@ function LedgerApp() {
       <RepaymentModal
         loan={txTarget?.loan ?? null}
         initialType={txTarget?.type ?? 'repayment'}
+        editingItem={txTarget?.editingItem ?? null}
         onClose={() => setTxTarget(null)}
         onSaved={(msg) => setToast(msg)}
       />
@@ -788,10 +837,21 @@ function LedgerApp() {
         loan={selectedLoan}
         activity={activityItems}
         onClose={() => setSelectedLoanId(null)}
+        onBackToOverview={() => {
+          setSelectedLoanId(null);
+          setView('overview');
+        }}
         onAddTransaction={(loan, type) => setTxTarget({ loan, type })}
         onEditLoan={(loan) => {
           setEditingLoan(loan);
           setLoanModalOpen(true);
+        }}
+        onEditItem={(loan, item) => {
+          if (loan.status === 'closed') {
+            setToast('This account is closed. Reopen it to edit entries.');
+            return;
+          }
+          setTxTarget({ loan, type: item.type, editingItem: item });
         }}
         onToast={(msg) => setToast(msg)}
       />

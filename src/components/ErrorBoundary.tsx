@@ -44,7 +44,7 @@ export class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="min-h-[100dvh] bg-[#f8f9fa] dark:bg-slate-950 flex items-center justify-center p-6 pt-safe pb-safe">
+        <div className="min-h-[100dvh] bg-[#fefdf6] dark:bg-slate-950 flex items-center justify-center p-6 pt-safe pb-safe">
           <div className="max-w-md w-full bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-800 rounded-xl p-6">
             <h1 className="text-lg font-semibold text-gray-900 dark:text-slate-100">Something went wrong</h1>
             <p className="mt-2 text-sm text-gray-600 dark:text-slate-400 leading-relaxed break-words">
@@ -53,7 +53,7 @@ export class ErrorBoundary extends Component<Props, State> {
             <button
               type="button"
               onClick={this.handleReset}
-              className="mt-5 min-h-[44px] px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="mt-5 min-h-[44px] px-4 py-2 text-sm font-medium text-yellow-950 bg-yellow-300 hover:bg-yellow-400 border border-yellow-400/70 dark:text-yellow-950 dark:bg-yellow-300 dark:hover:bg-yellow-200 dark:border-yellow-300/60 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
               Reload page
             </button>

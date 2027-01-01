@@ -160,7 +160,7 @@ export function SettingsView({
   }
 
   const inputClass =
-    'w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:ring-1 focus:ring-teal-700 dark:focus:ring-teal-500';
+    'w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-lg focus:border-yellow-500 dark:focus:border-yellow-300 focus:ring-1 focus:ring-yellow-400 dark:focus:ring-yellow-300';
 
   const canImport =
     Boolean(parsed && parsed.rows.length > 0) &&
@@ -325,7 +325,7 @@ export function SettingsView({
             {fileName ? (
               <div className="px-4 py-3 bg-gray-50 dark:bg-slate-800/70 border border-gray-200 dark:border-slate-700 rounded-lg flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <FileSpreadsheet className="w-4 h-4 text-teal-700 dark:text-teal-400 shrink-0" />
+                  <FileSpreadsheet className="w-4 h-4 text-yellow-700 dark:text-yellow-300 shrink-0" />
                   <span className="text-sm font-medium text-gray-900 dark:text-slate-100 truncate">
                     {fileName}
                   </span>
@@ -334,7 +334,7 @@ export function SettingsView({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="min-h-[36px] px-2.5 text-xs font-medium text-teal-700 dark:text-teal-400 hover:text-teal-800 dark:hover:text-teal-300 cursor-pointer whitespace-nowrap"
+                    className="min-h-[36px] px-2.5 text-xs font-medium text-yellow-800 dark:text-yellow-300 hover:text-yellow-900 dark:hover:text-yellow-200 cursor-pointer whitespace-nowrap"
                   >
                     Replace
                   </button>
@@ -352,7 +352,7 @@ export function SettingsView({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full min-h-[112px] px-4 py-6 border border-dashed border-gray-300 dark:border-slate-700 hover:border-teal-600 dark:hover:border-teal-500 rounded-xl bg-gray-50/60 dark:bg-slate-950/40 flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                className="w-full min-h-[112px] px-4 py-6 border border-dashed border-gray-300 dark:border-slate-700 hover:border-yellow-400 dark:hover:border-yellow-300 rounded-xl bg-gray-50/60 dark:bg-slate-950/40 flex flex-col items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 <Upload className="w-5 h-5 text-gray-500 dark:text-slate-400" />
                 <span className="text-sm font-medium text-gray-900 dark:text-slate-100">
@@ -370,7 +370,7 @@ export function SettingsView({
                   type="checkbox"
                   checked={hasHeader}
                   onChange={(e) => setHasHeader(e.target.checked)}
-                  className="w-4 h-4 rounded border-gray-300 dark:border-slate-600 text-teal-700 focus:ring-teal-700"
+                  className="w-4 h-4 rounded border-gray-300 dark:border-slate-600 accent-yellow-400"
                 />
                 <span>First row is a header</span>
               </label>
@@ -399,7 +399,7 @@ export function SettingsView({
                   <p className="text-[11px] text-gray-500 dark:text-slate-400">
                     Repayments ({parsed.repaymentCount})
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold font-mono tabular-nums text-teal-700 dark:text-teal-400">
+                  <p className="mt-0.5 text-sm font-semibold font-mono tabular-nums text-yellow-800 dark:text-yellow-300">
                     {formatCurrency(parsed.totalRepaid)}
                   </p>
                 </div>
@@ -456,9 +456,9 @@ export function SettingsView({
                             <div className="min-w-0">
                               <p className="text-xs text-gray-500 dark:text-slate-400 flex items-center gap-1">
                                 {isLoan ? (
-                                  <ArrowUpRight className="w-3 h-3 text-amber-700 dark:text-amber-400 shrink-0" />
+                                  <ArrowUpRight className="w-3 h-3 text-gray-500 dark:text-slate-400 shrink-0" />
                                 ) : (
-                                  <ArrowDownLeft className="w-3 h-3 text-teal-700 dark:text-teal-400 shrink-0" />
+                                  <ArrowDownLeft className="w-3 h-3 text-yellow-700 dark:text-yellow-300 shrink-0" />
                                 )}
                                 <span>{isLoan ? 'Loan' : 'Repayment'}</span>
                                 <span aria-hidden="true">·</span>
@@ -472,7 +472,7 @@ export function SettingsView({
                               className={`text-sm font-mono tabular-nums font-medium shrink-0 ${
                                 isLoan
                                   ? 'text-gray-900 dark:text-slate-100'
-                                  : 'text-teal-700 dark:text-teal-400'
+                                  : 'text-yellow-800 dark:text-yellow-300'
                               }`}
                             >
                               {isLoan ? '+' : '-'}
@@ -505,8 +505,8 @@ export function SettingsView({
                                 <span
                                   className={`inline-flex items-center gap-1 ${
                                     isLoan
-                                      ? 'text-amber-700 dark:text-amber-400'
-                                      : 'text-teal-700 dark:text-teal-400'
+                                      ? 'text-gray-600 dark:text-slate-300'
+                                      : 'text-yellow-800 dark:text-yellow-300'
                                   }`}
                                 >
                                   {isLoan ? (
@@ -524,7 +524,7 @@ export function SettingsView({
                                 className={`py-2.5 pl-3 pr-4 text-right font-mono tabular-nums font-medium whitespace-nowrap ${
                                   isLoan
                                     ? 'text-gray-900 dark:text-slate-100'
-                                    : 'text-teal-700 dark:text-teal-400'
+                                    : 'text-yellow-800 dark:text-yellow-300'
                                 }`}
                               >
                                 {isLoan ? '+' : '-'}
@@ -557,7 +557,7 @@ export function SettingsView({
             <button
               type="submit"
               disabled={!canImport}
-              className="w-full sm:w-auto min-h-[44px] px-5 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-45 disabled:cursor-not-allowed rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="w-full sm:w-auto min-h-[44px] px-5 py-2 text-sm font-medium text-yellow-950 bg-yellow-300 hover:bg-yellow-400 border border-yellow-400/70 dark:text-yellow-950 dark:bg-yellow-300 dark:hover:bg-yellow-200 dark:border-yellow-300/60 disabled:opacity-45 disabled:cursor-not-allowed rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
               {importing
                 ? 'Importing...'

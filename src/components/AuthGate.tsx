@@ -34,7 +34,7 @@ const SAMPLE_ROWS = [
 
 export function AuthGate({ onSignIn, signingIn, error, isDark, onToggleTheme }: AuthGateProps) {
   return (
-    <div className="min-h-[100dvh] bg-[#f8f9fa] dark:bg-slate-950 flex flex-col">
+    <div className="min-h-[100dvh] bg-[#fefdf6] dark:bg-slate-950 flex flex-col">
       <header className="w-full border-b border-gray-200 dark:border-slate-800 bg-white dark:bg-slate-900 pt-safe">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-4">
           <span className="text-lg font-semibold tracking-tight text-gray-900 dark:text-slate-100 whitespace-nowrap shrink-0">
@@ -53,7 +53,7 @@ export function AuthGate({ onSignIn, signingIn, error, isDark, onToggleTheme }: 
               type="button"
               onClick={() => void onSignIn()}
               disabled={signingIn}
-              className="min-h-[40px] px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="min-h-[40px] px-4 py-2 text-sm font-medium text-yellow-950 bg-yellow-300 hover:bg-yellow-400 border border-yellow-400/70 dark:text-yellow-950 dark:bg-yellow-300 dark:hover:bg-yellow-200 dark:border-yellow-300/60 rounded-lg disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               {signingIn ? 'Signing in...' : 'Sign in'}
             </button>
@@ -82,7 +82,7 @@ export function AuthGate({ onSignIn, signingIn, error, isDark, onToggleTheme }: 
                 type="button"
                 onClick={() => void onSignIn()}
                 disabled={signingIn}
-                className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-5 py-2.5 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
+                className="min-h-[48px] inline-flex items-center justify-center gap-2.5 px-5 py-2.5 text-sm font-medium text-yellow-950 bg-yellow-300 hover:bg-yellow-400 border border-yellow-400/70 dark:text-yellow-950 dark:bg-yellow-300 dark:hover:bg-yellow-200 dark:border-yellow-300/60 rounded-lg disabled:opacity-60 transition-colors cursor-pointer whitespace-nowrap"
               >
                 <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
                   <path
@@ -129,7 +129,7 @@ export function AuthGate({ onSignIn, signingIn, error, isDark, onToggleTheme }: 
                 </div>
                 <div className="p-4 sm:p-5">
                   <p className="text-xs text-gray-500 dark:text-slate-400">Total repaid</p>
-                  <p className="mt-1.5 text-base sm:text-xl font-semibold font-mono tabular-nums text-teal-700 dark:text-teal-400">
+                  <p className="mt-1.5 text-base sm:text-xl font-semibold font-mono tabular-nums text-yellow-800 dark:text-yellow-300">
                     £3,300.00
                   </p>
                 </div>
@@ -160,7 +160,7 @@ export function AuthGate({ onSignIn, signingIn, error, isDark, onToggleTheme }: 
                             className={`h-full rounded-full ${
                               row.progress === 100
                                 ? 'bg-emerald-600 dark:bg-emerald-500'
-                                : 'bg-teal-700 dark:bg-teal-500'
+                                : 'bg-yellow-400 dark:bg-yellow-300'
                             }`}
                             style={{ width: `${row.progress}%` }}
                           />

@@ -6,7 +6,7 @@ export type CurrencyCode = 'USD' | 'EUR' | 'GBP' | 'CAD' | 'AUD';
 export type PaymentMethod = 'bank_transfer' | 'cash' | 'check' | 'card' | 'other';
 export type TransactionType = 'loan' | 'repayment';
 
-export type ViewRoute = 'overview' | 'history' | 'settings';
+export type ViewRoute = 'overview' | 'history' | 'reports' | 'settings';
 
 export interface LoanRecord {
   id: string;
@@ -22,6 +22,7 @@ export interface LoanRecord {
   currency: CurrencyCode;
   startDate: string;
   dueDate: string;
+  closeDate?: string;
   notes: string;
   status: LoanStatus;
   createdAt: Timestamp | null;
@@ -91,6 +92,7 @@ export interface LoanEditInput {
   title: string;
   startDate: string;
   dueDate: string;
+  closeDate?: string;
   notes: string;
 }
 
@@ -103,4 +105,12 @@ export interface AccountTransactionInput {
   method: PaymentMethod;
   note: string;
   dueDate?: string;
+}
+
+export interface EditTransactionInput {
+  type: TransactionType;
+  amount: number;
+  date: string;
+  method: PaymentMethod;
+  note: string;
 }

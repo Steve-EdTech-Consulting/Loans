@@ -45,6 +45,7 @@ export function LoanModal({
   const [amount, setAmount] = useState('');
   const [interestRate, setInterestRate] = useState('0');
   const [date, setDate] = useState(getTodayIsoDate());
+  const [closeDate, setCloseDate] = useState('');
   const [method, setMethod] = useState<PaymentMethod>('bank_transfer');
   const [notes, setNotes] = useState('');
 
@@ -58,6 +59,7 @@ export function LoanModal({
       setCounterparty(editingLoan.counterparty);
       setTitle(editingLoan.title);
       setDate(editingLoan.startDate);
+      setCloseDate(editingLoan.closeDate ?? '');
       setNotes(editingLoan.notes);
     } else {
       setTargetMode('new');
@@ -68,6 +70,7 @@ export function LoanModal({
       setAmount('');
       setInterestRate('0');
       setDate(getTodayIsoDate());
+      setCloseDate('');
       setMethod('bank_transfer');
       setNotes('');
     }
@@ -105,6 +108,7 @@ export function LoanModal({
           title,
           startDate: date,
           dueDate: editingLoan.dueDate ?? '',
+          closeDate,
           notes,
         });
         onSaved?.('Account updated.', editingLoan.id);
@@ -146,7 +150,7 @@ export function LoanModal({
   }
 
   const inputClass =
-    'w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:ring-1 focus:ring-teal-700 dark:focus:ring-teal-500';
+    'w-full min-h-[44px] px-3 py-2 text-base sm:text-sm bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-lg focus:border-yellow-500 dark:focus:border-yellow-300 focus:ring-1 focus:ring-yellow-400 dark:focus:ring-yellow-300';
 
   const modalTitle = isEditing
     ? 'Edit account'
@@ -269,7 +273,7 @@ export function LoanModal({
                   }}
                   className={`min-h-[40px] px-3 text-sm font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
                     txType === 'repayment'
-                      ? 'bg-white dark:bg-slate-900 text-teal-700 dark:text-teal-400 shadow-xs'
+                      ? 'bg-white dark:bg-slate-900 text-yellow-800 dark:text-yellow-300 shadow-xs'
                       : 'text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-slate-100'
                   }`}
                 >
@@ -299,7 +303,7 @@ export function LoanModal({
                       <button
                         type="button"
                         onClick={() => setAmount(currentBalance.toFixed(2))}
-                        className="text-xs font-medium text-teal-700 dark:text-teal-400 hover:text-teal-800 cursor-pointer"
+                        className="text-xs font-medium text-yellow-800 dark:text-yellow-300 hover:text-yellow-900 dark:hover:text-yellow-200 cursor-pointer"
                       >
                         Pay full balance
                       </button>
@@ -402,9 +406,9 @@ export function LoanModal({
               </div>
 
               {projectedBalance !== null && (
-                <div className="px-3.5 py-2.5 bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200 dark:border-teal-900 rounded-lg flex items-center justify-between text-xs">
-                  <span className="text-teal-900 dark:text-teal-200">New account balance</span>
-                  <span className="font-mono tabular-nums font-semibold text-teal-900 dark:text-teal-200">
+                <div className="px-3.5 py-2.5 bg-yellow-50 dark:bg-yellow-400/10 border border-yellow-200 dark:border-yellow-400/30 rounded-lg flex items-center justify-between text-xs">
+                  <span className="text-yellow-900 dark:text-yellow-200">New account balance</span>
+                  <span className="font-mono tabular-nums font-semibold text-yellow-900 dark:text-yellow-200">
                     {formatCurrency(projectedBalance)}
                   </span>
                 </div>
@@ -530,7 +534,7 @@ export function LoanModal({
                 </>
               )}
 
-              <div className="sm:col-span-2">
+              <div className={isEditing ? '' : 'sm:col-span-2'}>
                 <label
                   htmlFor="start-date"
                   className="block text-xs font-medium text-gray-700 dark:text-slate-300 mb-1.5"
@@ -547,6 +551,40 @@ export function LoanModal({
                 />
               </div>
 
+              {isEditing && (
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label
+                      htmlFor="close-date"
+                      className="text-xs font-medium text-gray-700 dark:text-slate-300"
+                    >
+                      Close date{' '}
+                      <span className="text-gray-400 dark:text-slate-500 font-normal">(optional)</span>
+                    </label>
+                    {closeDate && (
+                      <button
+                        type="button"
+                        onClick={() => setCloseDate('')}
+                        className="text-xs font-medium text-yellow-800 dark:text-yellow-300 hover:text-yellow-900 dark:hover:text-yellow-200 cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    id="close-date"
+                    type="date"
+                    min={date || undefined}
+                    value={closeDate}
+                    onChange={(e) => setCloseDate(e.target.value)}
+                    className={inputClass}
+                  />
+                  <p className="mt-1 text-[11px] text-gray-500 dark:text-slate-400">
+                    Used as the end date in Reports when the account is closed.
+                  </p>
+                </div>
+              )}
+
               <div className="sm:col-span-2">
                 <label
                   htmlFor="loan-notes"
@@ -562,7 +600,7 @@ export function LoanModal({
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Account terms or reminders"
-                  className="w-full px-3 py-2.5 text-base sm:text-sm bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-lg resize-none focus:border-teal-700 dark:focus:border-teal-500 focus:ring-1 focus:ring-teal-700 dark:focus:ring-teal-500"
+                  className="w-full px-3 py-2.5 text-base sm:text-sm bg-white dark:bg-slate-950 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-300 dark:border-slate-700 rounded-lg resize-none focus:border-yellow-500 dark:focus:border-yellow-300 focus:ring-1 focus:ring-yellow-400 dark:focus:ring-yellow-300"
                 />
               </div>
             </div>
@@ -585,7 +623,7 @@ export function LoanModal({
             <button
               type="submit"
               disabled={submitting}
-              className="min-h-[44px] px-5 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 disabled:opacity-60 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+              className="min-h-[44px] px-5 py-2 text-sm font-medium text-yellow-950 bg-yellow-300 hover:bg-yellow-400 border border-yellow-400/70 dark:text-yellow-950 dark:bg-yellow-300 dark:hover:bg-yellow-200 dark:border-yellow-300/60 disabled:opacity-60 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
             >
               {submitting
                 ? 'Saving...'

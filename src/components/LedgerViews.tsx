@@ -1,4 +1,4 @@
-import { ArrowDownLeft, ArrowUpRight, Lock, Search, Trash2 } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Lock, Pencil, Search, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { LedgerActivityItem, LoanRecord, TransactionType } from '../types';
 import { deleteActivityItem } from '../lib/ledgerService';
@@ -55,7 +55,7 @@ export function LoansTable({
         <button
           type="button"
           onClick={onNewLoan}
-          className="mt-5 min-h-[44px] px-5 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 dark:bg-teal-600 dark:hover:bg-teal-500 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+          className="mt-5 min-h-[44px] px-5 py-2 text-sm font-medium text-yellow-950 bg-yellow-300 hover:bg-yellow-400 border border-yellow-400/70 dark:text-yellow-950 dark:bg-yellow-300 dark:hover:bg-yellow-200 dark:border-yellow-300/60 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
         >
           Add first borrower
         </button>
@@ -111,7 +111,7 @@ export function LoansTable({
                       ? 'bg-gray-400 dark:bg-slate-500'
                       : isPaid
                         ? 'bg-emerald-600 dark:bg-emerald-500'
-                        : 'bg-teal-700 dark:bg-teal-500'
+                        : 'bg-yellow-400 dark:bg-yellow-300'
                   }`}
                   style={{ width: `${progress}%` }}
                 />
@@ -150,7 +150,7 @@ export function LoansTable({
                       <button
                         type="button"
                         onClick={() => onAddTransaction(loan, 'repayment')}
-                        className="min-h-[40px] px-3 py-2 text-xs font-medium text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
+                        className="min-h-[40px] px-3 py-2 text-xs font-medium text-yellow-950 dark:text-yellow-200 bg-yellow-100 dark:bg-yellow-400/15 hover:bg-yellow-200 dark:hover:bg-yellow-400/25 rounded-lg transition-colors cursor-pointer whitespace-nowrap"
                       >
                         Repay
                       </button>
@@ -228,7 +228,7 @@ export function LoansTable({
                               ? 'bg-gray-400 dark:bg-slate-500'
                               : isPaid
                                 ? 'bg-emerald-600 dark:bg-emerald-500'
-                                : 'bg-teal-700 dark:bg-teal-500'
+                                : 'bg-yellow-400 dark:bg-yellow-300'
                           }`}
                           style={{ width: `${progress}%` }}
                         />
@@ -265,7 +265,7 @@ export function LoansTable({
                         <button
                           type="button"
                           onClick={() => onAddTransaction(loan, 'repayment')}
-                          className="px-2.5 py-1.5 text-xs font-medium text-teal-800 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 rounded-md transition-colors cursor-pointer whitespace-nowrap"
+                          className="px-2.5 py-1.5 text-xs font-medium text-yellow-950 dark:text-yellow-200 bg-yellow-100 dark:bg-yellow-400/15 hover:bg-yellow-200 dark:hover:bg-yellow-400/25 rounded-md transition-colors cursor-pointer whitespace-nowrap"
                         >
                           Repay
                         </button>
@@ -287,6 +287,7 @@ interface HistoryViewProps {
   closedLoanIds: Set<string>;
   loading: boolean;
   onSelectLoanById: (loanId: string) => void;
+  onEditItem: (item: LedgerActivityItem) => void;
   onToast: (message: string) => void;
 }
 
@@ -295,6 +296,7 @@ export function HistoryView({
   closedLoanIds,
   loading,
   onSelectLoanById,
+  onEditItem,
   onToast,
 }: HistoryViewProps) {
   const [search, setSearch] = useState('');
@@ -345,7 +347,7 @@ export function HistoryView({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search borrower, note, or method..."
-            className="w-full min-h-[44px] sm:min-h-[40px] pl-9 pr-3 py-2 text-base sm:text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-200 dark:border-slate-800 rounded-lg focus:border-teal-700 dark:focus:border-teal-500 focus:ring-1 focus:ring-teal-700 dark:focus:ring-teal-500"
+            className="w-full min-h-[44px] sm:min-h-[40px] pl-9 pr-3 py-2 text-base sm:text-sm bg-white dark:bg-slate-900 text-gray-900 dark:text-slate-100 placeholder:text-gray-400 dark:placeholder:text-slate-500 border border-gray-200 dark:border-slate-800 rounded-lg focus:border-yellow-500 dark:focus:border-yellow-300 focus:ring-1 focus:ring-yellow-400 dark:focus:ring-yellow-300"
           />
         </div>
 
@@ -411,9 +413,9 @@ export function HistoryView({
                     </p>
                     <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400 flex items-center gap-1">
                       {isLoan ? (
-                        <ArrowUpRight className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
+                        <ArrowUpRight className="w-3.5 h-3.5 text-gray-500 dark:text-slate-400 shrink-0" />
                       ) : (
-                        <ArrowDownLeft className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400 shrink-0" />
+                        <ArrowDownLeft className="w-3.5 h-3.5 text-yellow-700 dark:text-yellow-300 shrink-0" />
                       )}
                       <span>{getActivityTypeLabel(item)}</span>
                       <span aria-hidden="true">·</span>
@@ -434,7 +436,7 @@ export function HistoryView({
                       className={`text-[15px] font-mono tabular-nums font-semibold ${
                         isLoan
                           ? 'text-gray-900 dark:text-slate-100'
-                          : 'text-teal-700 dark:text-teal-400'
+                          : 'text-yellow-800 dark:text-yellow-300'
                       }`}
                     >
                       {isLoan ? '+' : '-'}
@@ -459,14 +461,24 @@ export function HistoryView({
                         </button>
                       </div>
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmId(item.id)}
-                        className="min-h-[36px] min-w-[36px] -mr-2 flex items-center justify-center text-gray-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded-md cursor-pointer"
-                        aria-label={`Remove entry from ${formatDisplayDate(item.date)}`}
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      <div className="flex items-center gap-0.5 -mr-2">
+                        <button
+                          type="button"
+                          onClick={() => onEditItem(item)}
+                          className="min-h-[36px] min-w-[36px] flex items-center justify-center text-gray-400 dark:text-slate-500 hover:text-yellow-800 dark:hover:text-yellow-300 rounded-md cursor-pointer"
+                          aria-label={`Edit entry from ${formatDisplayDate(item.date)}`}
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmId(item.id)}
+                          className="min-h-[36px] min-w-[36px] flex items-center justify-center text-gray-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded-md cursor-pointer"
+                          aria-label={`Remove entry from ${formatDisplayDate(item.date)}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
                     )}
                   </div>
                 </li>
@@ -507,8 +519,8 @@ export function HistoryView({
                         <span
                           className={`inline-flex items-center gap-1 ${
                             isLoan
-                              ? 'text-amber-700 dark:text-amber-400'
-                              : 'text-teal-700 dark:text-teal-400'
+                              ? 'text-gray-600 dark:text-slate-300'
+                              : 'text-yellow-800 dark:text-yellow-300'
                           }`}
                         >
                           {isLoan ? (
@@ -529,7 +541,7 @@ export function HistoryView({
                         className={`py-3.5 px-4 text-right font-mono tabular-nums font-medium whitespace-nowrap ${
                           isLoan
                             ? 'text-gray-900 dark:text-slate-100'
-                            : 'text-teal-700 dark:text-teal-400'
+                            : 'text-yellow-800 dark:text-yellow-300'
                         }`}
                       >
                         {isLoan ? '+' : '-'}
@@ -560,14 +572,24 @@ export function HistoryView({
                             </button>
                           </div>
                         ) : (
-                          <button
-                            type="button"
-                            onClick={() => setConfirmId(item.id)}
-                            className="p-1.5 text-gray-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded transition-colors cursor-pointer"
-                            aria-label={`Remove entry from ${formatDisplayDate(item.date)}`}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          <div className="inline-flex items-center gap-0.5">
+                            <button
+                              type="button"
+                              onClick={() => onEditItem(item)}
+                              className="p-1.5 text-gray-400 dark:text-slate-500 hover:text-yellow-800 dark:hover:text-yellow-300 rounded transition-colors cursor-pointer"
+                              aria-label={`Edit entry from ${formatDisplayDate(item.date)}`}
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmId(item.id)}
+                              className="p-1.5 text-gray-400 dark:text-slate-500 hover:text-red-600 dark:hover:text-red-400 rounded transition-colors cursor-pointer"
+                              aria-label={`Remove entry from ${formatDisplayDate(item.date)}`}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
                         )}
                       </td>
                     </tr>

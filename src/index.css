@@ -5,15 +5,15 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-canvas: #f8f9fa;
+  --color-canvas: #fefdf6;
   --color-surface: #ffffff;
   --color-line: #e5e7eb;
   --color-ink: #111827;
   --color-ink-secondary: #4b5563;
   --color-ink-muted: #6b7280;
-  --color-accent: #0f766e;
-  --color-accent-hover: #115e59;
-  --color-accent-soft: #f0fdfa;
+  --color-accent: #eab308;
+  --color-accent-hover: #ca8a04;
+  --color-accent-soft: #fef9c3;
 }
 
 @layer base {
@@ -28,7 +28,7 @@
 
   html,
   body {
-    background-color: #f8f9fa;
+    background-color: #fefdf6;
     color: #111827;
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;

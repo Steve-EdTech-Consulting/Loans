@@ -71,6 +71,28 @@ service cloud.firestore {
       ];
     }
 
+    function loanAllowedKeys() {
+      return [
+        'ownerId',
+        'direction',
+        'counterparty',
+        'title',
+        'principal',
+        'interestRate',
+        'totalRepayable',
+        'amountRepaid',
+        'repaymentCount',
+        'currency',
+        'startDate',
+        'dueDate',
+        'closeDate',
+        'notes',
+        'status',
+        'createdAt',
+        'updatedAt'
+      ];
+    }
+
     function transactionKeys() {
       return [
         'ownerId',
@@ -130,6 +152,7 @@ service cloud.firestore {
         && isValidCurrency(data.currency)
         && isValidDate(data.startDate)
         && isValidOptionalDate(data.dueDate)
+        && (!('closeDate' in data) || isValidOptionalDate(data.closeDate))
         && data.notes is string
         && data.notes.size() <= 500
         && data.status in ['active', 'paid', 'closed']
@@ -189,13 +212,14 @@ service cloud.firestore {
           'title',
           'startDate',
           'dueDate',
+          'closeDate',
           'notes',
           'updatedAt'
         ]);
     }
 
     function isToggleClosedAction() {
-      return incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+      return incoming().diff(existing()).affectedKeys().hasOnly(['status', 'closeDate', 'updatedAt'])
         && (
           (existing().status != 'closed' && incoming().status == 'closed')
           || (existing().status == 'closed' && statusMatchesBalance(incoming()))
@@ -232,7 +256,7 @@ service cloud.firestore {
       allow create: if isVerified()
         && isValidId(loanId)
         && incoming().keys().hasAll(loanKeys())
-        && incoming().keys().hasOnly(loanKeys())
+        && incoming().keys().hasOnly(loanAllowedKeys())
         && isValidLoan(incoming())
         && incoming().amountRepaid == 0
         && incoming().status == 'active'
@@ -280,7 +304,29 @@ service cloud.firestore {
         && getAfter(parentLoanPath(incoming().loanId)).data.status != 'closed'
         && getAfter(parentLoanPath(incoming().loanId)).data.updatedAt == request.time;
 
-      allow update: if false;
+      allow update: if isVerified()
+        && isValidId(transactionId)
+        && isValidTransaction(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().loanId == existing().loanId
+        && incoming().currency == existing().currency
+        && incoming().createdAt == existing().createdAt
+        && incoming().counterparty == existing().counterparty
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'type',
+          'amount',
+          'date',
+          'method',
+          'note'
+        ])
+        && exists(parentLoanPath(existing().loanId))
+        && get(parentLoanPath(existing().loanId)).data.ownerId == request.auth.uid
+        && get(parentLoanPath(existing().loanId)).data.status != 'closed'
+        && existsAfter(parentLoanPath(existing().loanId))
+        && getAfter(parentLoanPath(existing().loanId)).data.ownerId == request.auth.uid
+        && getAfter(parentLoanPath(existing().loanId)).data.status != 'closed'
+        && getAfter(parentLoanPath(existing().loanId)).data.updatedAt == request.time;
 
       allow delete: if isVerified()
         && isValidId(transactionId)
@@ -316,7 +362,30 @@ service cloud.firestore {
            == get(parentLoanPath(incoming().loanId)).data.repaymentCount + 1
         && getAfter(parentLoanPath(incoming().loanId)).data.updatedAt == request.time;
 
-      allow update: if false;
+      allow update: if isVerified()
+        && isValidId(repaymentId)
+        && isValidRepayment(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().loanId == existing().loanId
+        && incoming().direction == existing().direction
+        && incoming().currency == existing().currency
+        && incoming().createdAt == existing().createdAt
+        && incoming().counterparty == existing().counterparty
+        && incoming().loanTitle == existing().loanTitle
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'amount',
+          'paymentDate',
+          'method',
+          'note'
+        ])
+        && exists(parentLoanPath(existing().loanId))
+        && get(parentLoanPath(existing().loanId)).data.ownerId == request.auth.uid
+        && get(parentLoanPath(existing().loanId)).data.status != 'closed'
+        && existsAfter(parentLoanPath(existing().loanId))
+        && getAfter(parentLoanPath(existing().loanId)).data.ownerId == request.auth.uid
+        && getAfter(parentLoanPath(existing().loanId)).data.status != 'closed'
+        && getAfter(parentLoanPath(existing().loanId)).data.updatedAt == request.time;
 
       allow delete: if isVerified()
         && isValidId(repaymentId)
